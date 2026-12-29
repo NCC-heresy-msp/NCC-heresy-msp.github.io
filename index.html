@@ -62,6 +62,7 @@ svg.map{display:block;width:100%;height:auto}
 .tag{display:inline-block;margin:8px 0 6px;padding:3px 12px;border-radius:99px;font-weight:700;font-size:15px;background:var(--red);color:light-dark(#fff,#13211f)}
 .tag.k2{background:light-dark(#8a5a00,#f0bd55)}.tag.k3,.tag.k4{background:light-dark(#3c5a86,#a5c4f2)}
 .adr{color:var(--soft)}
+.maps{display:flex;gap:8px;margin:8px 0 14px}.maps a{flex:0 1 auto;padding:7px 14px;border:1px solid #c9d1cc;border-radius:99px;background:#fff;color:#1d2b28;font-size:15px;font-weight:600;text-decoration:none;white-space:nowrap}
 #panel img{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0 4px}
 #panel .lg{display:inline-block;width:auto;height:1.15em;max-width:4.2em;margin:0 0 0 .35em;border-radius:3px;vertical-align:-.2em}
 .two{display:flex;gap:8px;margin:10px 0 4px}#panel .two img{margin:0;width:0;height:auto;min-width:0;cursor:zoom-in}#panel .two.big{display:block}#panel .two.big img{width:100%;margin:0 0 8px;cursor:zoom-out}.src{font-size:14px;color:var(--soft)}.cr{font-size:12.5px;color:var(--soft);margin:2px 0 12px}.cr a{color:inherit}
@@ -285,8 +286,7 @@ gnm:{m:['운화: ‘또별’이라는 제품을 만든 회사, 당시 대표가
 scj:{m:['신도 대상: 교회 안 매점, 인터넷 쇼핑몰, 교재·DVD·신문 판매 (2020년 보도)','천지일보(신문): 신천지 기관지라는 주장에 상당한 이유가 있다고 검찰이 판단 (2012년 보도), 신문사는 개인 4명이 출자한 회사라고 반박','HWPL(하늘문화세계평화광복): 이만희가 대표인 신천지 유관 단체, 행사 DVD를 신도에게 판매'],
  f:['주된 수입은 신도 헌금: 십일조, 감사·건축·선교 헌금 등','2016년 한 해 수입 약 2,700억 원 (신천지 총회 자료를 인용한 보도)','HWPL의 DVD 판매를 법원이 수익사업으로 판단, 신천지에서 받은 후원금에 매긴 증여세도 대부분 인정 (1심, 2025년 보도, HWPL 항소)'],
  s:[['크리스천 노컷뉴스(2017)','https://mch.nocutnews.co.kr/news/4731051'],['충청타임즈·뉴시스(2020)','https://www.cctimes.kr/news/articleView.html?idxno=604298'],['크리스천투데이 천지일보 논평(2012)','https://www.christiantoday.co.kr/news/256738'],['천지일보 입장문(2015)','https://www.newscj.com/news/articleView.html?idxno=285630'],['한국경제 HWPL 판결 기사(2025)','https://www.hankyung.com/article/202502027136i']]},
-hm:{m:['JMS 수련원(금산 월명동)의 약수 ‘월명수’','2L에 1만 원에 팔았다는 보도 (2023년)'],
- f:['검찰은 2020~2022년 약 20억 원어치를 판 것으로 보고 정명석을 기소 (2025년, 먹는물관리법 위반)','정명석 측은 무료로 준 것이라며 혐의 부인 (2026년 6월 첫 재판)'],
+hm:{m:['JMS 수련원(금산 월명동)의 약수 ‘월명수’','2L에 1만 원에 팔았다는 보도 (2023년)','검찰은 2020~2022년 약 20억 원어치를 판 것으로 보고 정명석을 기소 (2025년, 먹는물관리법 위반)'],f:[],
  s:[['뉴시스 기소 기사(2025)','https://www.newsis.com/view/NISX20250731_0003274331'],['헤럴드경제 첫 재판 기사(2026)','https://biz.heraldcorp.com/article/10775443'],['투데이코리아(2023)','https://www.todaykorea.co.kr/news/articleView.html?idxno=309050']]},
 lwm:{m:['수양회 운영: 하계·동계 등, 공주 갈릴리수양관','출판: 정기간행물 『생명의빛』, 신앙서적'],
  f:['2011년 하계수양회 이익금 약 21억 원 (결산자료를 인용한 2015년 현대종교 보도)','공주 수양관 증축에 60억 원 이상 추진, 비용은 신도 헌금으로 충당 (2015년 현대종교 보도)'],
@@ -459,10 +459,12 @@ tn.addEventListener('dblclick',e=>{if(e.target.closest('.b'))return;glide(...abo
 const fit=()=>{if(!tn.clientWidth)return;ts=lim(540/tn.clientWidth,.66,1);view(V.k,V.x,V.y)};fit();new ResizeObserver(fit).observe(tn);
 const wide=matchMedia('(min-width:960px)');
 const ord=[...D.filter(d=>d.map=='city'),...D.filter(d=>d.map=='town')];
+// 주소 검색으로 여는 지도 링크(괄호·층수는 빼고 주소만)
+const maps=d=>{const q=encodeURIComponent('논산시 '+d.adr.split(/[(,]/)[0].trim());return `<div class="maps"><a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버지도</a><a href="https://map.kakao.com/link/search/${q}" target="_blank" rel="noopener">카카오맵</a></div>`};
 const show=(id,o={})=>{const d=D.find(x=>x.id==id);if(!d)return;cur=id;const z=BIZ[id]||{s:[]},q=INFO[id]||{s:[]}; // 사업 칸이 없는 곳은 표시 안 함
  document.querySelectorAll('.b').forEach(g=>g.classList.toggle('on',g.dataset.id==id));
  const li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
- $('panel').innerHTML=`<button id="close" aria-label="닫기">×</button><h2>${d.n}${logo(d)}</h2><span class="tag k${d.k}">${K[d.k]}</span><p class="adr">${d.adr}</p>${d.img?`<div${d.img2?` class="two" onclick="this.classList.toggle('big')"`:''}><img src="${PHOTO[d.img]}" alt="${d.alt}"${d.img2?` style="flex:${AR[d.img]} 1 0;aspect-ratio:${AR[d.img]}"`:''}>${d.img2?`<img src="${PHOTO[d.img2]}" alt="${d.alt2}" style="flex:${AR[d.img2]} 1 0;aspect-ratio:${AR[d.img2]}">`:''}</div>`:''}${d.cr2?`<p class="cr">사진 출처: <a href="${d.cr2[1]}">${d.cr2[0]}</a></p>`:''}<h3>건물 소개</h3>${li([...d.b,...(q.y||[])])}<h3>어떤 단체인가</h3>${li([...d.w,...(q.e||[])])}${d.c.length?`<h3>핵심 주장</h3>${li(d.c)}`:''}${z.m?`${z.m.length?`<h3>운영 사업·제품</h3>${li(z.m)}`:''}${z.f.length?`<h3>수익 구조</h3>${li(z.f)}`:''}`:''}${d.r.length?`<h3>${d.k>2?'분류':'교단 결의'}</h3>${li(d.r)}`:''}${d.t.length?`<h3>알아두기</h3>${li(d.t)}`:''}${d.s.length+z.s.length+q.s.length?`<p class="src">참고: ${[...d.s,...z.s,...q.s].filter((s,i,l)=>l.findIndex(x=>x[1]==s[1])==i).map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(', ')}</p>`:''}<div class="nav"><button id="prev">이전 건물</button><button id="next">다음 건물</button></div>`;
+ $('panel').innerHTML=`<button id="close" aria-label="닫기">×</button><h2>${d.n}${logo(d)}</h2><span class="tag k${d.k}">${K[d.k]}</span><p class="adr">${d.adr}</p>${maps(d)}${d.img?`<div${d.img2?` class="two" onclick="this.classList.toggle('big')"`:''}><img src="${PHOTO[d.img]}" alt="${d.alt}"${d.img2?` style="flex:${AR[d.img]} 1 0;aspect-ratio:${AR[d.img]}"`:''}>${d.img2?`<img src="${PHOTO[d.img2]}" alt="${d.alt2}" style="flex:${AR[d.img2]} 1 0;aspect-ratio:${AR[d.img2]}">`:''}</div>`:''}${d.cr2?`<p class="cr">사진 출처: <a href="${d.cr2[1]}">${d.cr2[0]}</a></p>`:''}<h3>건물 소개</h3>${li([...d.b,...(q.y||[])])}<h3>어떤 단체인가</h3>${li([...d.w,...(q.e||[])])}${d.c.length?`<h3>핵심 주장</h3>${li(d.c)}`:''}${z.m?`${z.m.length?`<h3>운영 사업·제품</h3>${li(z.m)}`:''}${z.f.length?`<h3>수익 구조</h3>${li(z.f)}`:''}`:''}${d.r.length?`<h3>${d.k>2?'분류':'교단 결의'}</h3>${li(d.r)}`:''}${d.t.length?`<h3>알아두기</h3>${li(d.t)}`:''}${d.s.length+z.s.length+q.s.length?`<p class="src">참고: ${[...d.s,...z.s,...q.s].filter((s,i,l)=>l.findIndex(x=>x[1]==s[1])==i).map(s=>`<a href="${s[1]}">${esc(s[0])}</a>`).join(', ')}</p>`:''}<div class="nav"><button id="prev">이전 건물</button><button id="next">다음 건물</button></div>`;
  $('panel').hidden=false;oneLine();$('panel').querySelectorAll('.lg').forEach(i=>i.onload=oneLine);$('panel').scrollTop=0;document.body.classList.add('open');
  $('close').onclick=hide;
  const i=ord.indexOf(d),st=k=>show(ord[(i+k+ord.length)%ord.length].id,{move:1});
